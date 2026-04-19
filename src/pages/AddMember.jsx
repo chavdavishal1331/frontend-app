@@ -1,10 +1,8 @@
 import React, { useRef, useEffect, useState } from "react";
-import * as faceapi from "face-api.js";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../css/addmember.css";
 
-// ✅ IMPORTANT: Network IP (2 mobile use mate)
 const API_URL = process.env.REACT_APP_API_URL;
 
 function AddMember() {
@@ -30,6 +28,8 @@ function AddMember() {
   };
 
   const loadModels = async () => {
+    const faceapi = await import("face-api.js");
+
     await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
     await faceapi.nets.faceLandmark68Net.loadFromUri("/models");
     await faceapi.nets.faceRecognitionNet.loadFromUri("/models");
@@ -37,7 +37,6 @@ function AddMember() {
 
   const fetchLastId = async () => {
     try {
-      // ✅ CHANGED (localhost → IP)
       const res = await axios.get(`${API_URL}/api/users/lastid`);
       setId((res.data.lastId || 0) + 1);
     } catch {
@@ -48,11 +47,13 @@ function AddMember() {
   const startVideo = () => {
     navigator.mediaDevices
       .getUserMedia({ video: true })
-      .then(stream => (videoRef.current.srcObject = stream))
-      .catch(err => console.log(err));
+      .then((stream) => (videoRef.current.srcObject = stream))
+      .catch((err) => console.log(err));
   };
 
   const captureFace = async () => {
+    const faceapi = await import("face-api.js");
+
     const detection = await faceapi
       .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions())
       .withFaceLandmarks()
@@ -76,10 +77,11 @@ function AddMember() {
       const canvas = document.createElement("canvas");
       canvas.width = videoRef.current.videoWidth;
       canvas.height = videoRef.current.videoHeight;
+
       const ctx = canvas.getContext("2d");
       ctx.drawImage(videoRef.current, 0, 0);
 
-      const blob = await new Promise(resolve =>
+      const blob = await new Promise((resolve) =>
         canvas.toBlob(resolve, "image/jpeg")
       );
 
@@ -90,12 +92,9 @@ function AddMember() {
       formData.append("faceDescriptor", JSON.stringify(descriptor));
       formData.append("image", blob, "photo.jpg");
 
-      // ✅ CHANGED (localhost → IP)
       await axios.post(`${API_URL}/api/users/add`, formData);
 
-      // ✅ only show popup (NO redirect)
       setSuccessMsg(true);
-
     } catch (err) {
       console.error(err);
       alert("Error adding member!");
@@ -104,48 +103,28 @@ function AddMember() {
 
   return (
     <div className="add-member-page">
-      <div className="add-member-card">
-        <h2>Add Member</h2>
+      <video ref={videoRef} autoPlay muted className="video" />
 
-        {loading ? (
-          <p>Loading Models...</p>
-        ) : (
-          <video ref={videoRef} autoPlay muted className="video" />
-        )}
+      <p>ID: {id}</p>
 
-        <p>ID: {id}</p>
+      <input
+        placeholder="Name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
 
-        <input
-          type="text"
-          placeholder="Enter Name"
-          value={name}
-          onChange={e => setName(e.target.value)}
-        />
+      <input
+        placeholder="Phone"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+      />
 
-        <input
-          type="text"
-          placeholder="Phone (optional)"
-          value={phone}
-          onChange={e => setPhone(e.target.value)}
-        />
+      <button onClick={captureFace}>Capture Face</button>
+      <button onClick={handleSubmit}>Add Member</button>
 
-        <div className="btn-group">
-          <button onClick={captureFace}>Capture Face</button>
-          <button onClick={handleSubmit}>Add Member</button>
-        </div>
+      <button onClick={() => navigate("/")}>Back</button>
 
-        {/* ✅ Back Button manually */}
-        <button onClick={() => navigate("/")} className="back-btn">
-          Back to Home
-        </button>
-
-      </div>
-
-      {successMsg && (
-        <div className="success-popup">
-          Member Added Successfully!
-        </div>
-      )}
+      {successMsg && <div>Member Added Successfully!</div>}
     </div>
   );
 }

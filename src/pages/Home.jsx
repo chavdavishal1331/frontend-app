@@ -1,24 +1,18 @@
 import React, { useRef, useEffect, useState } from "react";
-import * as faceapi from "face-api.js";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../css/home.css";
 
-// ✅ IMPORTANT: Network IP (same WiFi ma baddha device mate)
 const API_URL = process.env.REACT_APP_API_URL;
 
-// ================= ADDED (TIME CONFIG) =================
-const START_TIME = 16 * 60 + 30; // 16:30
-const END_TIME = 18 * 60;        // 18:00
-// ======================================================
+const START_TIME = 16 * 60 + 30;
+const END_TIME = 18 * 60;
 
 function Home() {
   const videoRef = useRef();
   const navigate = useNavigate();
 
-  const whatsappWindowRef = useRef(null);
   const lastDetectedRef = useRef(null);
-
   const duplicatePopupShownRef = useRef({});
   const unknownPopupShownRef = useRef(false);
 
@@ -29,30 +23,20 @@ function Home() {
   const [alreadyMarked, setAlreadyMarked] = useState(false);
   const [popupMsg, setPopupMsg] = useState("");
 
-  // ================= ADDED =================
   const [statusLabel, setStatusLabel] = useState("");
-  // ========================================
 
   useEffect(() => {
     loadModels();
     fetchUsers();
   }, []);
 
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        window.location.reload();
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
-
   const loadModels = async () => {
+    const faceapi = await import("face-api.js");
+
     await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
     await faceapi.nets.faceLandmark68Net.loadFromUri("/models");
     await faceapi.nets.faceRecognitionNet.loadFromUri("/models");
+
     setModelsLoaded(true);
     startVideo();
   };
@@ -60,10 +44,8 @@ function Home() {
   const startVideo = () => {
     navigator.mediaDevices
       .getUserMedia({ video: true })
-      .then(stream => {
-        videoRef.current.srcObject = stream;
-      })
-      .catch(err => console.error(err));
+      .then((stream) => (videoRef.current.srcObject = stream))
+      .catch((err) => console.error(err));
   };
 
   const fetchUsers = async () => {
@@ -71,11 +53,10 @@ function Home() {
       const res = await axios.get(`${API_URL}/api/users`);
       setUsers(res.data);
     } catch (err) {
-      console.error("User fetch error:", err);
+      console.error(err);
     }
   };
 
-  // ================= ADDED (TIME STATUS IMPROVED) =================
   const getStatusByTime = () => {
     const now = new Date();
     const current = now.getHours() * 60 + now.getMinutes();
@@ -88,7 +69,6 @@ function Home() {
       return 0;
     }
   };
-  // ===============================================================
 
   const showPopup = (msg, duration = 2000) => {
     setPopupMsg(msg);
@@ -100,24 +80,30 @@ function Home() {
       const interval = setInterval(() => {
         detectFace();
       }, 300);
+
       return () => clearInterval(interval);
     }
   }, [modelsLoaded, users]);
 
   const detectFace = async () => {
+    const faceapi = await import("face-api.js");
+
     if (!videoRef.current) return;
 
     const detection = await faceapi
-      .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions({
-        inputSize: 160,
-        scoreThreshold: 0.5,
-      }))
+      .detectSingleFace(
+        videoRef.current,
+        new faceapi.TinyFaceDetectorOptions({
+          inputSize: 160,
+          scoreThreshold: 0.5,
+        })
+      )
       .withFaceLandmarks()
       .withFaceDescriptor();
 
     if (detection && users.length > 0) {
       const labeledDescriptors = users.map(
-        u =>
+        (u) =>
           new faceapi.LabeledFaceDescriptors(u.name, [
             new Float32Array(u.faceDescriptor),
           ])
@@ -127,17 +113,16 @@ function Home() {
       const bestMatch = matcher.findBestMatch(detection.descriptor);
 
       if (bestMatch.label !== "unknown") {
-
         unknownPopupShownRef.current = false;
 
         if (lastDetectedRef.current === bestMatch.label) return;
         lastDetectedRef.current = bestMatch.label;
 
-        const user = users.find(u => u.name === bestMatch.label);
+        const user = users.find((u) => u.name === bestMatch.label);
         setMatchedUser(user);
 
-        setStatus(getStatusByTime()); // 0 / 1
-        getStatusByTime(); // trigger label update
+        setStatus(getStatusByTime());
+        getStatusByTime();
 
         const today = new Date().toISOString().split("T")[0];
 
@@ -147,19 +132,16 @@ function Home() {
           );
 
           if (check.data.exists) {
-
             if (!duplicatePopupShownRef.current[user.id]) {
               showPopup("હાજરી પહેલા આવી ગઈ છે", 3000);
               duplicatePopupShownRef.current[user.id] = true;
             }
 
             setAlreadyMarked(true);
-
           } else {
             setAlreadyMarked(false);
             duplicatePopupShownRef.current[user.id] = false;
           }
-
         } catch (err) {
           console.error(err);
         }
@@ -167,9 +149,7 @@ function Home() {
         setTimeout(() => {
           lastDetectedRef.current = null;
         }, 3000);
-
       } else {
-
         if (lastDetectedRef.current === "unknown") return;
 
         lastDetectedRef.current = "unknown";
@@ -199,34 +179,16 @@ function Home() {
     const s = getStatusByTime();
 
     try {
-      const res = await axios.post(
-        `${API_URL}/api/attendance/add`,
-        {
-          userId: matchedUser.id,
-          name: matchedUser.name,
-          date,
-          time,
-          status: s,
-        }
-      );
+      await axios.post(`${API_URL}/api/attendance/add`, {
+        userId: matchedUser.id,
+        name: matchedUser.name,
+        date,
+        time,
+        status: s,
+      });
 
-      if (res.data.message === "added") {
-        showPopup("હાજરી નોંધાઈ ગઈ", 2000);
-
-        const gujDate = new Date().toLocaleDateString("gu-IN");
-
-        const message = `🙏 જય સ્વામિનારાયણ 🙏
-
-તારીખ: ${gujDate}
-નામ: ${matchedUser.name}
-
-તમારી હાજરી આવી ગઈ છે`;
-
-        setAlreadyMarked(true);
-      } else {
-        showPopup("હાજરી પહેલા આવી ગઈ છે", 3000);
-      }
-
+      showPopup("હાજરી નોંધાઈ ગઈ", 2000);
+      setAlreadyMarked(true);
     } catch (err) {
       console.error(err);
       showPopup("Error", 3000);
@@ -238,44 +200,28 @@ function Home() {
 
   return (
     <div className="home-page">
-
       <div className="header">
         <h2>Attendance</h2>
         <button onClick={() => navigate("/admin")}>Admin Panel</button>
       </div>
 
       <div className="camera-box">
-        <video ref={videoRef} autoPlay muted className="video" width="400" height="300" />
+        <video ref={videoRef} autoPlay muted className="video" />
       </div>
 
       <div className="info-row">
-        <div className="info-box">
-          <label>ID</label>
-          <input value={matchedUser ? matchedUser.id : ""} readOnly />
-        </div>
-
-        <div className="info-box">
-          <label>Name</label>
-          <input value={matchedUser ? matchedUser.name : ""} readOnly />
-        </div>
+        <input value={matchedUser ? matchedUser.id : ""} readOnly />
+        <input value={matchedUser ? matchedUser.name : ""} readOnly />
       </div>
 
-      <div className="status-box">
-        <label>Status</label>
-        <input value={status} readOnly />
-      </div>
-
-      {/* ======================================== */}
+      <input value={status} readOnly />
 
       <div className="btn-row">
         <button onClick={markAttendance}>OK</button>
         <button onClick={() => navigate("/add")}>Add Member</button>
       </div>
 
-      {popupMsg && (
-        <div className="custom-popup">{popupMsg}</div>
-      )}
-
+      {popupMsg && <div className="custom-popup">{popupMsg}</div>}
     </div>
   );
 }
