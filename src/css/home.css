@@ -1,0 +1,233 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Page */
+.home-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #f4f6fb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Header */
+.header {
+  width: 100%;
+  height: 60px;
+  background: #1473e6;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.header button {
+  background: #fff;
+  color: #1473e6;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Camera Card */
+.camera-box {
+  margin-top: 30px;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.video {
+  width: 450px;
+  height: 340px;
+  border-radius: 10px;
+  border: 3px solid #1473e6;
+  object-fit: cover;
+}
+
+/* ID Name Row */
+.info-row {
+  display: flex;
+  gap: 40px;
+  margin-top: 25px;
+}
+
+.info-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-box label {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.info-box input {
+  width: 220px;
+  height: 40px;
+  padding-left: 10px;
+  border: 2px solid #1473e6;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  font-size: 14px;
+}
+
+/* Status Box Center */
+.status-box {
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.status-box label {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.status-box input {
+  width: 150px;
+  height: 45px;
+  text-align: center;
+  border-radius: 6px;
+  font-size: 18px;
+  font-weight: bold;
+  border: 2px solid #1473e6;
+  background: #fff;
+}
+
+/* Status Colors */
+.status-present {
+  background: #d4edda !important;
+  border: 2px solid green !important;
+  color: green;
+}
+
+.status-absent {
+  background: #f8d7da !important;
+  border: 2px solid red !important;
+  color: red;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.btn-row button {
+  width: 150px;
+  height: 44px;
+  background: #1473e6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-row button:hover {
+  background: #0d5ec4;
+  transform: translateY(-2px);
+}
+
+.custom-popup {
+  position: fixed;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  
+  background: #333;
+  color: #fff;
+  padding: 16px 30px;
+  border-radius: 8px;
+  font-size: 16px;
+
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  animation: fadeOnly 2s ease forwards; /* 🔥 only fade */
+  z-index: 999;
+}
+
+/* ✅ ONLY FADE — NO MOVEMENT */
+@keyframes fadeOnly {
+  0%   { opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+
+/* ========================= */
+/* 📱 Tablet Responsive */
+/* ========================= */
+@media (max-width: 900px) {
+  .video {
+    width: 380px;
+    height: 300px;
+  }
+
+  .info-row {
+    gap: 20px;
+  }
+
+  .info-box input {
+    width: 180px;
+  }
+}
+
+/* ========================= */
+/* 📱 Mobile Responsive */
+/* ========================= */
+@media (max-width: 600px) {
+
+  .header {
+    padding: 0 15px;
+    height: 55px;
+  }
+
+  .header h2 {
+    font-size: 18px;
+  }
+
+  .video {
+    width: 95%;
+    height: 250px;
+  }
+
+  .info-row {
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+  }
+
+  .info-box input {
+    width: 260px;
+  }
+
+  .btn-row {
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+  }
+
+  .btn-row button {
+    width: 200px;
+  }
+
+  .status-box input {
+    width: 130px;
+    height: 40px;
+    font-size: 16px;
+  }
+}

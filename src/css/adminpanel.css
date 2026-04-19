@@ -1,0 +1,222 @@
+.admin-container{
+  width:100%;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Header */
+.admin-header{
+  height:60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 20px;
+  background:#1473e6;
+  color:#fff;
+}
+
+.menu-btn{
+  display:none;
+  background:#fff;
+  color:#1473e6;
+  border:none;
+  padding:6px 12px;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.admin-header button{
+  background:#fff;
+  color:#1473e6;
+  border:none;
+  padding:8px 16px;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+/* Body */
+.admin-body{
+  flex:1;
+  display:flex;
+}
+
+/* Sidebar */
+.admin-left{
+  width:220px;
+  background:#f4f6f9;
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid #ddd;
+  transition:0.3s;
+}
+
+.admin-left button{
+  padding:15px;
+  border:none;
+  border-bottom:1px solid #ddd;
+  background:transparent;
+  cursor:pointer;
+  font-size:15px;
+  text-align:left;
+  padding-left:20px;
+}
+
+.admin-left button:hover{
+  background:#1473e6;
+  color:#fff;
+}
+
+/* Right Content */
+.admin-right{
+  flex:1;
+  padding:20px;
+  background:#ffffff;
+  overflow-x:auto;
+}
+
+.admin-right h2 {
+  margin-bottom:20px;
+}
+
+/* Inputs */
+.admin-right input[type="date"]{
+  display:block;
+  margin-top:10px;
+  margin-bottom:15px;
+  padding:8px 12px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+/* Buttons */
+.admin-right button{
+  margin-bottom:15px;
+  padding:8px 16px;
+  background:#1473e6;
+  color:#fff;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+.admin-right button:hover{
+  background:#0d5ec7;
+}
+
+/* Table */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+}
+
+th{
+  background:#1473e6;
+  color:#fff;
+  padding:10px;
+}
+
+td{
+  padding:8px;
+  border-bottom:1px solid #ddd;
+  text-align:center;
+}
+
+tr:hover{
+  background:#f2f6ff;
+}
+
+/* Status Colors */
+.status-1{
+  color:green;
+  font-weight:bold;
+}
+
+.status-0{
+  color:red;
+  font-weight:bold;
+}
+
+/* ===================== */
+/* Mobile Responsive */
+/* ===================== */
+@media (max-width:768px){
+
+  .menu-btn{
+    display:block;
+  }
+
+  .admin-left{
+    position:fixed;
+    left:-220px;
+    top:60px;
+    height:100%;
+    z-index:1000;
+  }
+
+  .admin-left.open{
+    left:0;
+  }
+
+  .admin-body{
+    flex-direction:column;
+  }
+
+}
+
+/* Mobile Table Card Layout */
+@media (max-width:600px){
+
+  table, thead, tbody, th, td, tr{
+    display:block;
+    width:100%;
+  }
+
+  thead{
+    display:none;
+  }
+
+  tr{
+    background:#fff;
+    margin-bottom:15px;
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+    padding:10px;
+  }
+
+  td{
+    text-align:left;
+    padding:8px 10px;
+    border:none;
+    border-bottom:1px solid #eee;
+    position:relative;
+    padding-left:50%;
+  }
+
+  td:before{
+    position:absolute;
+    left:10px;
+    top:8px;
+    font-weight:bold;
+    color:#1473e6;
+  }
+
+  td:nth-child(1):before { content: "ID"; }
+  td:nth-child(2):before { content: "Name"; }
+  td:nth-child(3):before { content: "Time"; }
+  td:nth-child(4):before { content: "Status"; }
+  td:nth-child(5):before { content: "Delete"; }
+
+  .admin-right input[type="date"]{
+    width:100%;
+  }
+
+  .admin-right button{
+    width:100%;
+  }
+
+}
